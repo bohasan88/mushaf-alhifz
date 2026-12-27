@@ -1,5 +1,5 @@
 // ملفات التطبيق تنحفظ مع كل إصدار، والخطوط والتفاسير تنحفظ بعد أول فتح. التلاوات يحفظها app.js بنفسه
-const V='app-26191d01',DATA='data-1',CORE=["./", "manifest.json", "icon-192.png?v=2", "naskh.ttf", "hafs.ttf", "fonts/bsml.woff2", "quran.js?v=84256c91", "pages.js?v=f1281a9d", "times.js?v=66edea39", "voice.js?v=3539ec59", "app.js?v=d5c4ff14"];
+const V='app-e3799f3e',DATA='data-1',CORE=["./", "manifest.json", "icon-192.png?v=2", "naskh.ttf", "hafs.ttf", "fonts/bsml.woff2", "quran.js?v=84256c91", "pages.js?v=f1281a9d", "times.js?v=66edea39", "voice.js?v=9d0cd4a1", "app.js?v=b626eaa0"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('app-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const page=async r=>{const c=await caches.open(V);try{const x=await fetch(r,{cache:'no-cache',signal:AbortSignal.timeout(5000)});if(x.ok)return x}catch{}return await c.match('./')||Response.error()};

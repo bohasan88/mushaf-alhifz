@@ -189,19 +189,41 @@ async function sync(s){const o=S.tm[s],c=o&&o.length<Q.s[s][1];cur='';rng=null;i
 function endSync(){const n=T2.length;if(n){S.tm[loaded]=T2;save()}T2=null;toast(n?`حفظت توقيت ${ar(n)} من ${ayat(Q.s[loaded][1])}`:'ما انحفظ توقيت');au.ended?stop():ctl()}
 // الأوامر بالصوت أو بالكتابة. voice.js يفهم الجملة، وهنا ننفذها
 const TK={ميسر:'muyassar',مختصر:'mukhtasar',سعدي:'saadi',جلالين:'jalalayn',كثير:'kathir',بغوي:'baghawi',طبري:'tabari',قرطبي:'qurtubi'},SN=Q.s.map(s=>s[0]),times=n=>n===0?'بلا توقف':n===2?'مرتين':ar(n)+(n>2&&n<11?' مرات':' مرة');
+// جزء من سورة أو جزء أو حزب: صفحاته، نصفه، ربعه، أول آياته أو آخرها
+const TH=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'],nth=n=>TH[n]||ar(n),RB=i=>i>=RUB.length?NA:RUB[i];
+function zone(z,here,live){let f,t,B,tag='',ru=null;const bad=b=>({bad:b});
+ if(z.P){const[a,b]=z.P[0]<=z.P[1]?z.P:[z.P[1],z.P[0]];if(a<1||b>604)return bad('الصفحات من ١ إلى ٦٠٤');f=PS[a-1];t=PE(b-1);tag=a===b?`صفحة ${ar(a)}`:`من صفحة ${ar(a)} إلى ${ar(b)}`}
+ else if(z.d||z.c){const p=pOf(here),d=z.d||[0,0],a=Math.max(0,Math.min(603,p+d[0])),b=Math.max(0,Math.min(603,p+d[1]));f=PS[a];t=PE(b);tag=a===b?`صفحة ${ar(a+1)}`:`من صفحة ${ar(a+1)} إلى ${ar(b+1)}`}
+ else{if(z.J){const[a,b]=z.J;if(a<1||b>30||a>b)return bad('الأجزاء من ١ إلى ٣٠');ru=[a*8-8,b*8];B=`من الجزء ${ar(a)} إلى ${ar(b)}`}
+  else if(z.h!=null){let h=z.h;if(z.j&&h<3)h+=z.j*2-2;if(h<1||h>60)return bad('الأحزاب من ١ إلى ٦٠');ru=[h*4-4,h*4];B=`الحزب ${ar(h)}`}
+  else if(z.j!=null){if(z.j<1||z.j>30)return bad('الأجزاء من ١ إلى ٣٠');ru=[z.j*8-8,z.j*8];B=`الجزء ${ar(z.j)}`}
+  if(ru){f=RB(ru[0]);t=RB(ru[1])-1}else{const s=z.s??(live||sel>=0?sOf(here):sOf(PE(S.page)));f=F[s];t=f+Q.s[s][1]-1;B=nm(s)}tag=B;
+  if(z.p){let[a,b]=z.p;const p0=pOf(f),n=pOf(t)-p0+1;if(a>n&&a===b&&a<=604&&z.s!=null&&PE(a-1)>=f&&PS[a-1]<=t){tag+=`، صفحة ${ar(a)}`;a=b=a-p0}else{if(a<0)a=Math.max(1,n+1+a);if(b<0)b=n+1+b;if(a>b)[a,b]=[b,a];if(a>n)return bad(`${B} ${n===1?'كلها في صفحة وحدة':n===2?'صفحتين بس':`${ar(n)} ${n<11?'صفحات':'صفحة'} بس`}`);b=Math.min(b,n);tag+=a===b?`، ${n>1&&a===n&&z.p[0]<0?'الصفحة الأخيرة':'الصفحة '+nth(a)}`:`، من الصفحة ${nth(a)} إلى ${nth(b)}`}
+   ru=null;const x=f;f=Math.max(f,PS[p0+a-1]);t=Math.min(t,PE(p0+b-1))}}
+ if(z.f){let[n,k]=z.f;if(k<0)k=n+1+k;if(k<1||k>n)return bad('ما عرفت أي جزء تقصد. قل مثلًا: النصف الثاني من السورة.');if(ru&&(ru[1]-ru[0])%n===0){const q=(ru[1]-ru[0])/n;f=RB(ru[0]+q*(k-1));t=RB(ru[0]+q*k)-1}
+  else{const w0=Q.a[f],W1=end(t)-w0,cut=j=>{if(!j)return f;if(j===n)return t+1;let b=f;for(let a=f;a<=t+1;a++)if(Math.abs((a>t?end(t):Q.a[a])-w0-W1*j/n)<Math.abs(Q.a[b]-w0-W1*j/n))b=a;return b},a=cut(k-1),b=cut(k);if(b>a){f=a;t=b-1}}
+  tag=`${{2:'النصف',3:'الثلث',4:'الربع'}[n]} ${['','الأول','الثاني','الثالث','الرابع'][k]} من ${tag}`}
+ if(z.a){const n=Math.min(Math.abs(z.a),t-f+1);if(z.a>0)t=f+n-1;else f=t-n+1;tag=`${z.a>0?'أول':'آخر'} ${n===1?'آية':n===2?'آيتين':ayat(n)} من ${tag}`}
+ return{f,t,tag}}
+// آية بكلامها
+let SQ;const lt=x=>x.replace(/[اء]/g,'');function seek(q,a,b){SK??=Q.a.map((s,i)=>nz(IM.slice(s,end(i)).join(' ')));SQ??=SK.map(t=>' '+lt(t)+' ');let w=lt(nz(q)).split(' ').filter(Boolean);for(;w.length;w=w.slice(0,-1)){const x=w.join(' ');if(x.length<3)break;for(const y of[' '+x+' ',' '+x,x])for(let i=a;i<=b;i++)if(SQ[i].includes(y))return i;if(w.length<3)break}return-1}
+function quote(c,here){const[q1,q2,e]=c.q,s=c.r?.s1??c.qs,A=s!=null?F[s]:-1,B=s!=null?A+Q.s[s][1]-1:NA-1;let f=A>=0?seek(q1,A,B):seek(q1,PS[pOf(here)],F[sOf(here)]+Q.s[sOf(here)][1]-1);if(f<0&&A<0)f=seek(q1,0,NA-1);if(f<0)return{bad:'ما لقيت آية فيها «'+q1+'». جرّب كلمتين أو ثلاث من بداية الآية.'};
+ let t=q2===q1?f:q2?seek(q2,f,s!=null?B:Math.min(NA-1,F[sOf(f)]+Q.s[sOf(f)][1]-1)):e==='صفحه'?PE(pOf(f)):F[sOf(f)]+Q.s[sOf(f)][1]-1;if(t<0)return{bad:'ما لقيت «'+q2+'» بعد آية '+ar(vOf(f))+'.'};return{f,t}}
 // يحوّل الجملة إلى خطة: وصفها، وما ينفذها. bad يعني الجملة مفهومة لكن فيها رقم غلط
-function plan(text){const x=text.replace(/[\u064b-\u0652]/g,'');if(/وضع السيار/.test(x)){const v=!/(الغ|طف|سكر|بدون|اطلع|وقف)/.test(x);return{say:v?'وضع السيارة':'إلغاء وضع السيارة',keep:true,todo:[()=>setCar(v)]}}if(S.car&&/(كبر|صغر).*(خط|كلام|كتاب|اي|آي)/.test(x)){const d=/كبر/.test(x)?1:-1;return{say:d>0?'تكبير الخط':'تصغير الخط',keep:true,todo:[()=>zoom(d)]}}const c=heard(text,SN);if(!c.ok)return null;const live=on>=0&&loaded>=0,pg=S.page,here=sel>=0?sel:live?on:PS[pg],P=[],todo=[];let f=-1,t=-1,one=false,all=false;
+function plan(text){const x=text.replace(/[\u064b-\u0652]/g,'');if(/وضع السيار/.test(x)){const v=!/(الغ|طف|سكر|بدون|اطلع|وقف)/.test(x);return{say:v?'وضع السيارة':'إلغاء وضع السيارة',keep:true,todo:[()=>setCar(v)]}}if(S.car&&/(كبر|صغر).*(خط|كلام|كتاب|اي|آي)/.test(x)){const d=/كبر/.test(x)?1:-1;return{say:d>0?'تكبير الخط':'تصغير الخط',keep:true,todo:[()=>zoom(d)]}}const c=heard(text,SN);if(!c.ok)return null;const live=on>=0&&loaded>=0,pg=S.page,here=sel>=0?sel:live?on:PS[pg],P=[],todo=[];let f=-1,t=-1,one=false,all=false,tag='';if(c.huh)return{bad:'فهمت الأمر، بس ما عرفت أي جزء تقصد. قل مثلًا: الصفحة الثانية من سورة الكهف، أو النصف الأول من السورة.'};
  const spd=c.spd??(c.ds?Math.max(.5,Math.min(2,S.spd+c.ds)):null);
- if(c.r){let{s1,a1,s2,a2}=c.r;if(s1==null&&a1!=='cur'&&s2!=null&&c.r.a1!==1)s1=s2;
-  if(a1==='cur'){f=here;s1=sOf(here)}
-  else{if(s1==null){const top=sOf(PE(pg)),on1=[];for(let s=top;s>=sOf(PS[pg]);s--)on1.push(s);const need=Math.max(+a1||1,s2==null&&+a2||1);
+ if(c.z){const x=zone(c.z,here,live);if(x.bad)return x;f=x.f;t=x.t;tag=x.tag}
+ else if(c.q){const x=quote(c,here);if(x.bad)return x;f=x.f;t=x.t}
+ else if(c.r){let{s1,a1,s2,a2}=c.r;if(s1==null&&a1!=='cur'&&s2!=null&&c.r.a1!==1)s1=s2;
+  const pp=pOf(here);if(a1==='cur'){f=here;s1=sOf(here)}else if(a1==='pst'){f=PS[pp];s1=sOf(f)}
+  else{if(s1==null&&a2==='cur')s1=sOf(here);if(s1==null){const top=sOf(PE(pg)),on1=[];for(let s=top;s>=sOf(PS[pg]);s--)on1.push(s);const need=Math.max(+a1||1,s2==null&&+a2||1);
     if(live&&Q.s[loaded][1]>=need)s1=loaded;else s1=on1.find(s=>F[s]+a1-1>=PS[pg]&&F[s]+a1-1<=PE(pg)&&Q.s[s][1]>=need)??on1.find(s=>Q.s[s][1]>=need)??top}
    const n=Q.s[s1][1];if(a1<0)a1=Math.max(1,n+1+a1);if(a1<1||a1>n)return{bad:`${nm(s1)} فيها ${ayat(n)}، وما فيها آية ${ar(a1)}`};f=F[s1]+a1-1}
-  if(s2==null)s2=s1;const n=Q.s[s2][1];if(a2!=='end'&&(a2<1||a2>n))return{bad:`${nm(s2)} فيها ${ayat(n)}، وما فيها آية ${ar(a2)}`};t=F[s2]+(a2==='end'?n:a2)-1;if(t<f)[f,t]=[t,f];one=f===t&&a1!=='cur';all=!!(c.r.all||c.r.from)}
+  if(s2==null)s2=s1;if(a2==='pend'){t=PE(pOf(f));s2=sOf(t);a2=vOf(t)}else if(a2==='cur'){s2=sOf(here);a2=vOf(here)}const n=Q.s[s2][1];if(a2!=='end'&&(a2<1||a2>n))return{bad:`${nm(s2)} فيها ${ayat(n)}، وما فيها آية ${ar(a2)}`};t=F[s2]+(a2==='end'?n:a2)-1;if(t<f)[f,t]=[t,f];one=f===t&&a1!=='cur';all=!!(c.r.all||c.r.from)}
  else if(c.page!=null){if(c.page<1||c.page>604)return{bad:'الصفحات من ١ إلى ٦٠٤'};f=PS[c.page-1];t=PE(c.page-1);all=true}
  else if(c.juz!=null){if(c.juz<1||c.juz>30)return{bad:'الأجزاء من ١ إلى ٣٠'};f=JA[c.juz-1];t=(JA[c.juz]??NA)-1;all=true}
  else if(c.w==='s'){const s=sel>=0?sOf(sel):live?loaded:sOf(PE(pg));f=F[s];t=f+Q.s[s][1]-1;all=true}else if(c.w==='p'){const p=live?pOf(on):pg;f=PS[p];t=PE(p);all=true}else if(c.w==='a'){f=t=here;one=true}
- const rp=c.rep||c.g!=null||c.v!=null,where=()=>c.page!=null&&!c.r?`صفحة ${ar(c.page)}`:c.juz!=null&&!c.r?`الجزء ${ar(c.juz)}`:f===t?ref(f):sOf(f)===sOf(t)?f===F[sOf(f)]&&t===f+Q.s[sOf(f)][1]-1?`${nm(sOf(f))} كاملة`:`${nm(sOf(f))}، من آية ${ar(vOf(f))} إلى ${ar(vOf(t))}`:`من ${ref(f)} إلى ${ref(t)}`;
+ const rp=c.rep||c.g!=null||c.v!=null,where=()=>tag?`${tag} (${sOf(f)===sOf(t)?f===t?'آية '+ar(vOf(f)):`آية ${ar(vOf(f))} إلى ${ar(vOf(t))}`:`${ref(f)} إلى ${ref(t)}`})`:c.page!=null&&!c.r?`صفحة ${ar(c.page)}`:c.juz!=null&&!c.r?`الجزء ${ar(c.juz)}`:f===t?ref(f):sOf(f)===sOf(t)?f===F[sOf(f)]&&t===f+Q.s[sOf(f)][1]-1?`${nm(sOf(f))} كاملة`:`${nm(sOf(f))}، من آية ${ar(vOf(f))} إلى ${ar(vOf(t))}`:`من ${ref(f)} إلى ${ref(t)}`;
  let keep=true;const play=(a,b,g,v)=>{keep=false;todo.push(()=>{G={g,v,only:true,f:a,t:b,d:0};setR();open(pOf(a));return rs()})},from=a=>{keep=false;todo.push(()=>{rng=null;open(pOf(a));return start(a)})};
  if(c.act){const A={pause:['إيقاف مؤقت',()=>au.pause()],stop:['إيقاف التلاوة',stop],resume:['متابعة التلاوة',()=>loaded>=0?go():start(here)],next:['الآية التالية',()=>loaded>=0?step(1):goA(Math.min(NA-1,here+1))],prev:['الآية السابقة',()=>loaded>=0?step(-1):goA(Math.max(0,here-1))],nexts:['السورة التالية',()=>nx(1)],prevs:['السورة السابقة',()=>nx(-1)],norep:['إلغاء التكرار',()=>{rng=null;rep=1;vc=1;ctl()}]}[c.act],nx=d=>{const s=Math.max(0,Math.min(113,(loaded>=0?loaded:sOf(here))+d));rng=null;open(pOf(F[s]));if(loaded>=0)return start(F[s])};P.push(A[0]);keep=['norep'].includes(c.act)&&f<0;todo.push(A[1]);if(c.act==='norep'&&f>=0&&!c.open){P.push(where());all||one?from(f):play(f,t,1,1)}}
  else if(c.taf){const w=Object.keys(TK).find(k=>text.includes(k)),a=f>=0?f:here;P.push((w?TF[TK[w]]:'تفسير')+' '+ref(a));todo.push(()=>{if(w){S.taf=TK[w];save();if(S.tr)redraw()}open(pOf(a));sel=a;panel('tf')})}
@@ -210,7 +232,7 @@ function plan(text){const x=text.replace(/[\u064b-\u0652]/g,'');if(/وضع ال�
   else{if(f<0){const o=rng?.only&&rng.f>=0;f=o?rng.f:PS[live?pOf(on):pg];t=o?rng.t:PE(live?pOf(on):pg);if(o){g??=c.v!=null?rng.g:0;v??=rng.v}}
    g??=v==null?0:1;v??=1;P.push(where());if(f===t&&g===1&&v!==1){g=v;v=1}P.push(g===1?'مرة واحدة':'تكرار '+times(g));play(f,t,g,v)}
   if(c.v!=null&&P.length<3&&!(f>=0&&f===t))P.push('كل آية '+(c.v===1?'مرة واحدة':times(c.v)))}
- else if(f>=0){P.push((c.play||c.r&&!all&&!one?'تشغيل ':'فتح ')+where());if(c.play||c.r&&!all&&!one)all||one?from(f):play(f,t,1,1);else todo.push(()=>c.page!=null&&!c.r?open(c.page-1):goA(f,all))}
+ else if(f>=0){P.push((c.play||c.q||c.r&&!all&&!one?'تشغيل ':'فتح ')+where());if(c.play||c.q||c.r&&!all&&!one)all||one?from(f):play(f,t,1,1);else todo.push(()=>c.page!=null&&!c.r?open(c.page-1):goA(f,all))}
  else if(c.play){P.push('تشغيل من '+ref(here));from(here)}
  if(spd!=null){P.push('السرعة '+ar(spd));todo.unshift(()=>{S.spd=au.playbackRate=au.defaultPlaybackRate=spd;save();ctl()})}
  return P.length?{say:P.join('، '),todo,keep}:null}
