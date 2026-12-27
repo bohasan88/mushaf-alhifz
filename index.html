@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>مصحف الحفظ</title>
-<meta name="description" content="مصحف الحفظ: صفحات المصحف مع تلاوة كاملة وتظليل الآية المقروءة، وتكرار الآيات بالعدد أو بلا توقف، وأوامر صوتية، وثمانية تفاسير.">
+<meta name="description" content="مصحف الحفظ: صفحات المصحف مع تلاوة كاملة وتظليل الآية المقروءة، وتكرار الآيات بالعدد أو بلا توقف، وأوامر صوتية، ووضع للسيارة، وثمانية تفاسير.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#212121"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -82,6 +82,17 @@ dialog{background:var(--list);color:#fff;border:0;border-radius:6px;padding:20px
 #vm{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 10px;border-radius:50%;background:var(--gold);color:#1c1c1c}#vm[hidden]{display:none}#vm svg{width:42px;height:42px}#vm.live{background:#c8433a;color:#fff;animation:vp 1.2s infinite}@keyframes vp{50%{box-shadow:0 0 0 14px #c8433a44}}
 #vh{text-align:center;margin:0 0 12px}#vg{color:var(--gold);margin:10px 0 0;min-height:1.6em}.ex{display:block;width:100%;text-align:start;min-height:46px;border-bottom:1px solid #555;font-size:16px}
 .bar{height:8px;background:#555;border-radius:4px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--gold)}
+/* وضع السيارة */
+.car .scr{padding-bottom:var(--cb)}.car #rd{padding:0;background:var(--bar)}.car #top{display:none}
+.car #pgs{inset:0 0 var(--cb) 168px}.car .in{padding:4px 18px 2px}.car .inf,.car .in .fo{display:none}
+.car:not(.two) .bd{overflow:hidden auto;justify-content:flex-start;scrollbar-width:none}.two .pg{flex-basis:50%}.two .pg:nth-child(even){scroll-snap-align:none}
+.car #bot,.car .clean #bot{inset:0 auto var(--cb) 0;width:168px;border-radius:0;padding:4px;transform:none;visibility:visible}
+.car #ctl{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr)) 26px;align-items:stretch;gap:5px;min-height:0}
+.car #ctl button{min-height:0;background:#333;border-radius:10px}.car #ctl svg{width:34px;height:34px}.car #ctl .big{grid-column:1/-1;background:var(--gold);color:#1c1c1c}.car #ctl .big svg{width:44px;height:44px}.car #ctl .z{font-size:34px;line-height:1}
+#ci{grid-column:1/-1;direction:rtl;text-align:center;font-size:15px;line-height:26px;white-space:nowrap;overflow:hidden;color:#ddd}
+.car #pan{inset:0 auto var(--cb) 0;width:min(560px,60%)}.car #mn{max-height:calc(100dvh - var(--cb));overflow-y:auto}.car #toast{bottom:calc(var(--cb) + 14px)}
+.car dialog{margin-top:8px;max-height:calc(100dvh - var(--cb) - 16px);width:min(92vw,560px)}
+.car #list{display:grid;grid-template-columns:1fr 1fr;align-content:start}.car #list .jz,.car #list p{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="home" class="scr"><header class="tb"><h1 id="ht">مصحف الحفظ</h1><button data-h="read" aria-label="متابعة القراءة"></button><button data-h="search" aria-label="بحث"></button><button data-h="menu" aria-label="المزيد"></button></header>
@@ -93,4 +104,4 @@ dialog{background:var(--list);color:#fff;border:0;border-radius:6px;padding:20px
 <footer id="bot"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة" hidden><div id="ctl"></div></footer>
 <section id="pan" hidden><nav><button data-p="x" aria-label="إغلاق"></button><button data-p="tag" aria-label="الوسوم"></button><button data-p="tf" aria-label="التفسير"></button><button data-p="pl" aria-label="التشغيل"></button></nav><div id="pc"></div></section></div>
 <div id="sh" hidden></div><div id="mn" role="menu" hidden></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><dialog id="vd" aria-labelledby="vt"><h2 id="vt">أمر صوتي</h2><button id="vm" aria-label="تكلم"></button><p id="vh" role="status"></p><form id="vf"><input id="vi" autocomplete="off" enterkeyhint="go" placeholder="كرر الآيات من ١ إلى ٥ بدون توقف" aria-label="الأمر"><p id="vg" role="status"></p><button class="bt w" id="vr">نفّذ</button></form><p class="am">أمثلة، اضغط أي واحد لتجربته</p><button class="ex" data-ex>كرر الآيات من ١ إلى ٥ بدون توقف</button><button class="ex" data-ex>كرر الصفحة ٣ مرات بسرعة ١٫٢٥</button><button class="ex" data-ex>كرر كل آية مرتين</button><button class="ex" data-ex>شغل سورة الملك</button><button class="bt w" data-x="1">إغلاق</button></dialog><audio id="au"></audio>
-<script src="quran.js?v=84256c91"></script><script src="pages.js?v=f1281a9d"></script><script src="times.js?v=66edea39"></script><script src="voice.js?v=3539ec59"></script><script src="app.js?v=011dcb85"></script></body></html>
+<script src="quran.js?v=84256c91"></script><script src="pages.js?v=f1281a9d"></script><script src="times.js?v=66edea39"></script><script src="voice.js?v=3539ec59"></script><script src="app.js?v=1bf0d927"></script></body></html>
