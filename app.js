@@ -24,10 +24,10 @@ const aText=a=>{const o=[];for(let p=Q.a[a];p<end(a);p++)o.push(word(p));return 
 const PE=i=>(PS[i+1]??NA)-1;
 const rubOn=i=>{const k=RUB.findIndex(a=>a>=PS[i]&&a<=PE(i));return k<0?'':'، '+['','ربع ','نصف ','ثلاثة أرباع '][k%4]+'الحزب '+ar((k>>2)+1)};
 // state
-let S={page:0,pm:[],am:[],tags:{},kh:null,done:0,tr:0,fs:28,ts:17,taf:'muyassar',night:0,sur:0,pos:0,spd:1,tm:{},rec:[],car:0,cz:2,cb:16};
-try{Object.assign(S,JSON.parse(localStorage.getItem('mushafi2')||'{}'))}catch{}
+let S={page:0,pm:[],am:[],tags:{},kh:null,done:0,tr:0,fs:28,ts:17,taf:'muyassar',night:0,sur:0,pos:0,spd:1,tm:{},rec:[],car:0,cz:1,cb:9,cv:2};
+try{Object.assign(S,JSON.parse(localStorage.getItem('mushafi2')||'{}'));if(!/"cv"/.test(localStorage.getItem('mushafi2')||'"cv"')){S.cz=1;if(S.cb===16)S.cb=9}}catch{}
 const save=()=>{try{localStorage.setItem('mushafi2',JSON.stringify(S))}catch{}};
-let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)};
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,S.car?2200:4000)};
 // tafsir
 const TF={muyassar:'التفسير الميسر',mukhtasar:'المختصر في التفسير',saadi:'تفسير السعدي',jalalayn:'تفسير الجلالين',kathir:'تفسير ابن كثير',baghawi:'تفسير البغوي',tabari:'تفسير الطبري',qurtubi:'تفسير القرطبي'};
 const TC={},chunk=(k,c)=>TC[k+c]??=fetch(`tafsir/${k}/${c}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete TC[k+c];throw e});
@@ -49,30 +49,34 @@ let back='home';function show(v){for(const i of['home','sub','rd'])$(i).hidden=i
 // reader
 const R=$('pgs');R.innerHTML=PAGES.map((_,i)=>`<article class="pg" data-i="${i}"></article>`).join('');const PG=[...R.children],FT={};let sel=-1,on=-1;
 const font=i=>FT[i]??=(()=>{const f=new FontFace('P'+(i+1),`url(fonts/p${i+1}.woff2)`);return f.load().then(()=>document.fonts.add(f)).catch(e=>{delete FT[i];throw e})})();
-async function fill(i){const e=PG[i];if(!e||e.dataset.k===String(S.tr))return;e.dataset.k=S.tr;if(S.tr)return trans(e,i);
+async function fill(i){const e=PG[i];const K=key();if(!e||e.dataset.k===K)return;e.dataset.k=K;if(S.tr)return trans(e,i);
  const info=`<div class="inf"><span>الجزء ${ar(jOf(PS[i]))}${rubOn(i)}</span><span>${nm(sOf(PE(i)))}</span></div>`;
- e.innerHTML=`<div class="in">${info}<div class="bd" style="font-family:P${i+1};visibility:hidden">${PAGES[i].map(l=>Array.isArray(l)?`<div class="l a">${l.map((x,k)=>k%2?'':`<span data-a="${x}">${l[k+1]}</span>`).join('')}</div>`:l[0]==='S'?`<div class="l hd"><i>\ufc20</i><em>${[...l.slice(1)].join('')}</em></div>`:`<div class="l bs">${l.slice(1)}</div>`).join('')}</div><div class="fo">${ar(i+1)}</div></div>`;
- try{await Promise.all([font(i),document.fonts.load('20px Bsml','\ufc20')]);if(e.dataset.k==='0'){fit(e);paint()}}catch{delete e.dataset.k;if(e.firstChild)e.innerHTML='<div class="in"><div class="bd"><button class="bt" data-retry="1" style="color:#fff">ما انفتحت الصفحة، أعد المحاولة</button></div></div>'}}
+ e.innerHTML=`<div class="in">${info}<div class="bd" style="font-family:P${i+1};visibility:hidden">${K==='w'?flow(i):PAGES[i].map(l=>Array.isArray(l)?`<div class="l a">${l.map((x,k)=>k%2?'':`<span data-a="${x}">${l[k+1]}</span>`).join('')}</div>`:l[0]==='S'?`<div class="l hd"><i>\ufc20</i><em>${[...l.slice(1)].join('')}</em></div>`:`<div class="l bs">${l.slice(1)}</div>`).join('')}</div><div class="fo">${ar(i+1)}</div></div>`;
+ try{await Promise.all([font(i),document.fonts.load('20px Bsml','\ufc20')]);if(e.dataset.k===K){fit(e);paint()}}catch{delete e.dataset.k;if(e.firstChild)e.innerHTML='<div class="in"><div class="bd"><button class="bt" data-retry="1" style="color:#fff">ما انفتحت الصفحة، أعد المحاولة</button></div></div>'}}
+// نص الصفحة موزع على عرض الشاشة: كل كلمة رمز واحد، ورقم الآية يبقى ملتصق بآخر كلمة
+function flow(i){let h='',A=[];const end=()=>{if(A.length)h+=`<div class="fl">${A.map(([a,g])=>{const c=[...g];return`<span data-a="${a}">${c.length>1?c.slice(0,-1).join(' ')+c.at(-1):g}</span>`}).join(' ')}</div>`;A=[]};
+ for(const l of PAGES[i])if(Array.isArray(l))for(let k=0;k<l.length;k+=2)A.at(-1)?.[0]===l[k]?A.at(-1)[1]+=l[k+1]:A.push([l[k],l[k+1]]);else{end();h+=l[0]==='S'?`<div class="l hd"><i>\ufc20</i><em>${l.slice(1)}</em></div>`:`<div class="l bs">${l.slice(1)}</div>`}end();return h}
+function fitW(b){const H=b.clientHeight,w=b.clientWidth;b.style.justifyContent='flex-start';let lo=10,hi=H/8.6;for(let k=0;k<9;k++){const f=(lo+hi)/2;b.style.fontSize=f+'px';[...b.children].reduce((t,x)=>t+x.offsetHeight,b.lastChild.matches('.bs')?f*.6:0)<=H?lo=f:hi=f}const f=lo*CZ[S.cz];b.style.fontSize=f+'px';for(const h of all('.hd',b))head(h,Math.min(w,f*15.8));b.style.justifyContent=b.scrollHeight>H+2?'flex-start':'space-evenly';b.style.visibility=''}
 // اسم السورة: نقيس الحبر الفعلي للإطار والاسم حتى يكون الاسم في الوسط ولا يلمس الإطار
 const cx=document.createElement('canvas').getContext('2d');
 function ink(el){cx.font='100px Bsml';cx.textAlign='left';cx.direction=getComputedStyle(el).direction;const m=cx.measureText(el.textContent),u=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent,l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight;return{w:(l+r)/100,h:(u+d)/100,x:(m.width-(r-l))/200,y:((u-d)-(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent))/200}}
 function head(h,k){const i=h.firstChild,t=h.lastChild,a=ink(i),b=ink(t),fs=k/a.w,H=a.h*fs,ts=Math.min(H*.62,H*.6/b.h,k*.36/b.w);for(const[e,q,z]of[[i,a,fs],[t,b,ts]]){e.style.fontSize=z+'px';e.style.transform=`translate(${q.x*z}px,${q.y*z}px)`}}
-function fit(e){const b=e.querySelector('.bd');if(!b||e.dataset.k!=='0'||!b.clientWidth)return;const L=all('.l',b),ww=x=>[...x.children].reduce((t,c)=>t+c.getBoundingClientRect().width,0);b.style.fontSize='40px';for(const l of L)l.style.cssText='';
- const cz=S.car&&S.cz?CZ[S.cz]:0,w=S.car?b.clientWidth:Math.min(b.clientWidth,620),m=Math.max(...L.filter(l=>l.classList.contains('a')).map(ww));let f=40*w/m;if(+e.dataset.i<2)f=Math.min(f,w*.095);const H=b.clientHeight,n=cz||L.length;let ph=Math.min(f*1.98,H/n);f=Math.min(f*.985,ph/(cz?1.75:1.55));b.style.fontSize=f+'px';
+function fit(e){const b=e.querySelector('.bd');if(b?.clientWidth&&e.dataset.k==='w'&&wide())return fitW(b);if(!b||e.dataset.k!=='0'||!b.clientWidth)return;const L=all('.l',b),ww=x=>[...x.children].reduce((t,c)=>t+c.getBoundingClientRect().width,0);b.style.fontSize='40px';for(const l of L)l.style.cssText='';
+ const w=S.car?b.clientWidth:Math.min(b.clientWidth,620),m=Math.max(...L.filter(l=>l.classList.contains('a')).map(ww));let f=40*w/m;if(+e.dataset.i<2)f=Math.min(f,w*.095);const H=b.clientHeight,n=L.length;let ph=Math.min(f*1.98,H/n);f=Math.min(f*.985,ph/1.55);b.style.fontSize=f+'px';
  for(const l of L){l.style.height=ph+'px';l.style.lineHeight=ph+'px'}for(const h of all('.hd',b))head(h,Math.min(m*f/40,w));for(const s of all('.bs',b))s.style.fontSize=f*1.1+'px';b.style.visibility=''}
 function trans(e,i){let h='';for(let a=PS[i];a<=PE(i);a++){const s=sOf(a);if(F[s]===a||a===PS[i])h+=`<h2>${nm(s)}</h2>`;if(F[s]===a&&s&&s!==8)h+=`<article style="border:0;padding-bottom:0"><div class="ay" style="font-size:${S.fs}px">${bas}</div></article>`;h+=`<article data-a="${a}"><span class="bx">${num(a)}</span><div class="ay" style="font-size:${S.fs}px">${aText(a)}</div><p class="tx" style="font-size:${S.ts}px"></p></article>`}
  e.innerHTML=`<div class="tr">${h}<div class="fo" style="padding:12px 0 90px">${ar(i+1)}</div></div>`;for(const x of all('article[data-a]',e))put(x.lastElementChild,+x.dataset.a,1);paint()}
 const redraw=()=>{for(const e of PG){delete e.dataset.k;e.textContent=''}for(const d of[0,1,-1])fill(S.page+d);bars()};
 function now(i){S.page=i;save();for(const d of two()?[0,1,-1,2,3,-2]:[0,1,-1,2])fill(i+d);PG.forEach((e,k)=>{if(Math.abs(k-i)>5&&e.firstChild){e.textContent='';delete e.dataset.k}});bars()}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting&&!$('rd').hidden){const i=+x.target.dataset.i;if(two()?i>>1!==S.page>>1:i!==S.page){if(!$('pop').hidden)pick(-1);now(i)}}},{root:R,threshold:.6});for(const e of PG)io.observe(e);
-// وضع السيارة: CZ عدد الأسطر الظاهرة، وأول خيار يعرض الصفحة كاملة (صفحتين إذا الشاشة عريضة)، وcb المساحة المتروكة لشريط السيارة
-const CZ=[15,10,8,6,4],BC=document.body.classList,two=()=>BC.contains('two');let fk='',hold=0;
+// وضع السيارة: CZ درجات العرض: صفر صفحتين، ثم الصفحة كاملة موزعة على عرض الشاشة، ثم خط أكبر منها بهالنسب، وcb المساحة المتروكة لشريط السيارة
+const CZ=[0,1,1.2,1.45,1.8],wide=()=>!!S.car&&S.cz>0&&!S.tr,key=()=>wide()?'w':String(S.tr),BC=document.body.classList,two=()=>BC.contains('two');let fk='',hold=0;
 function car(){BC.toggle('car',!!S.car);BC.toggle('two',!!S.car&&!S.cz&&!S.tr&&innerWidth>innerHeight*1.5);document.documentElement.style.setProperty('--cb',S.car?S.cb+'vh':'0px')}
-const refit=()=>{car();fk='';for(const e of PG)if(e.firstChild)fit(e);if(!$('rd').hidden){snap();now(S.page)}ctl()};
+const refit=()=>{car();fk='';for(const e of PG)if(e.firstChild)if(e.dataset.k===key())fit(e);else{delete e.dataset.k;e.textContent=''}if(!$('rd').hidden){snap();now(S.page)}ctl()};
 function setCar(v){S.car=+v;save();closePan();pick(-1);refit();if(S.car)toast('وضع السيارة شغال. كبّر أو صغّر الخط من زر + و −')}
-function zoom(d){S.cz=Math.max(0,Math.min(CZ.length-1,S.cz+d));save();refit();toast(S.cz?`يظهر ${ar(CZ[S.cz])} أسطر تقريبًا`:'الصفحة كاملة')}
+function zoom(d){S.cz=Math.max(0,Math.min(CZ.length-1,S.cz+d));save();refit();toast(['صفحتين كاملتين','الصفحة بعرض الشاشة','خط كبير','خط أكبر','أكبر خط'][S.cz])}
 // الصفحة تتحرك مع القارئ سطر بسطر: نقدّر السطر من نسبة ما مضى من الآية
-function follow(a,q){if(!S.car||!S.cz||S.tr||a<0||Date.now()<hold||!$('pan').hidden)return;const b=PG[pOf(a)].querySelector('.bd');if(!b||b.style.visibility)return;const L=all(`[data-a="${a}"]`,b),W=L.map(x=>x.getBoundingClientRect().width);let t=q*W.reduce((x,y)=>x+y,0),i=0;while(i<L.length-1&&t>W[i])t-=W[i++];const k=a+':'+i;if(!L[i]||k===fk)return;fk=k;b.scrollTo({top:b.scrollTop+L[i].getBoundingClientRect().top-b.getBoundingClientRect().top-b.clientHeight*.32,behavior:'smooth'})}
+function follow(a,q){if(!S.car||!S.cz||S.tr||a<0||Date.now()<hold||!$('pan').hidden)return;const b=PG[pOf(a)].querySelector('.bd');if(!b||b.style.visibility)return;const L=all(`[data-a="${a}"]`,b).flatMap(x=>[...x.getClientRects()]),W=L.map(x=>x.width);let t=q*W.reduce((x,y)=>x+y,0),i=0;while(i<L.length-1&&t>W[i])t-=W[i++];const k=a+':'+i;if(!L[i]||k===fk)return;fk=k;b.scrollTo({top:b.scrollTop+L[i].top-b.getBoundingClientRect().top-b.clientHeight*.32,behavior:'smooth'})}
 for(const v of['pointerdown','wheel'])R.addEventListener(v,()=>{hold=Date.now()+8000;fk=''},{passive:true});
 const snap=()=>PG[two()?S.page&~1:S.page].scrollIntoView({inline:'start',block:'nearest',behavior:'instant'});
 function open(i){i=Math.max(0,Math.min(603,i));S.page=i;if($('rd').hidden){show('rd');try{if(location.hash!=='#mushaf')location.hash='mushaf'}catch{}}snap();now(i)}
