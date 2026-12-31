@@ -26,7 +26,7 @@ async function sync(first){const d=link();if(!d){draw();return}if(busy){again=tr
     if(rem&&typeof rem.d==='string'&&rem.at>(st.at||0)){ // saved from another device, or this one is new
       const fresh=!st.at,mine=raw&&h!==st.h;let out=rem.d;
       if(mine){let a,c;try{a=JSON.parse(raw);c=JSON.parse(rem.d)}catch{}if(a&&c){out=JSON.stringify(fresh&&!st.had?join(c,a):join(a,c));if(fresh)await ask(d,'/'+st.g,'PATCH',{files:{'before.txt':{content:await seal(d,{v:1,at:Date.now(),d:raw})}}})}}
-      if(out!==raw){if(touched&&!fresh&&!first&&!document.hidden){st.later=1;keep();return}frozen=true;try{set0.call(L,KEY,out)}catch(e){frozen=false;throw Error('مساحة الجهاز ما تكفي')}st.at=rem.at;st.h=hash(rem.d);st.ok=Date.now();delete st.err;keep();location.reload();return}
+      if(out!==raw){if(!fresh&&!first&&(touched&&!document.hidden||[...document.querySelectorAll('audio')].some(x=>!x.paused))){st.later=1;keep();return}frozen=true;try{set0.call(L,KEY,out)}catch(e){frozen=false;throw Error('مساحة الجهاز ما تكفي')}st.at=rem.at;st.h=hash(rem.d);st.ok=Date.now();delete st.err;keep();location.reload();return}
       st.at=rem.at;st.h=hash(rem.d);keep()}
     if(raw&&h!==st.h){const at=Math.max(Date.now(),(rem?.at||0)+1,(st.at||0)+1),content=await seal(d,{v:1,at,d:raw}),files={'data.txt':{content}};
       if(st.g)await ask(d,'/'+st.g,'PATCH',{files});else{const g=await ask(d,'','POST',{description:'Backup '+APP,public:false,files});await ask(d,'/'+d.g,'PATCH',{files:{['app-'+APP+'.txt']:{content:await seal(d,{g:g.id})}}});st.g=g.id}
